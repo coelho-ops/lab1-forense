@@ -1,20 +1,20 @@
 
 # 1. Resumo
 
-A 20 de abril de 2021, o IP `192.168.56.24` fez o reconhecimento do servidor web da ACME Web Design, primeiro com o Nmap (às 09:53:46) e depois com o DirBuster, que encontrou um aviso esquecido a dizer que a página de contactos não tem nenhuma validação. A seguir, o mesmo IP enviou ficheiros (POST) pela página `/contact.php`, que aceita anexos. No servidor ficaram duas portas das traseiras: uma tarefa no cron que, todos os minutos, liga uma shell ao IP `192.168.56.206` (porta `1234`), e uma conta falsa, a `root2`, com UID 0, ou seja, com os mesmos poderes do root. O servidor deve ser considerado comprometido: o atacante pode ter controlo total sobre ele.
+A 20 de abril de 2021, o IP 192.168.56.24 fez o reconhecimento do servidor web da ACME Web Design, primeiro com o Nmap (às 09:53:46) e depois com o DirBuster, que encontrou um aviso esquecido a dizer que a página de contactos não tem nenhuma validação. A seguir, o mesmo IP enviou ficheiros (POST) pela página /contact.php, que aceita anexos. No servidor ficaram duas portas das traseiras: uma tarefa no cron que, todos os minutos, liga uma shell ao IP 192.168.56.206 (porta 1234), e uma conta falsa, a root2, com UID 0, ou seja, com os mesmos poderes do root. O servidor deve ser considerado comprometido: o atacante pode ter controlo total sobre ele.
 
 # 2. Provas
-> **Nota:** neste servidor o `access.log` está vazio (0 bytes) e os registos do ataque estão no `access.log.1`. Por isso, todos os comandos usam o `access.log.1` e `grep -a` (tratar o ficheiro como texto).
+> **Nota:** neste servidor o access.log está vazio (0 bytes) e os registos do ataque estão no access.log.1. Por isso, todos os comandos usam o access.log.1 e grep -a (tratar o ficheiro como texto).
 
 ## Parte 1: Quem bateu à porta (Tarefa 2)
 
 ### 1.1 Que livros de registos existem?
 
 **Comando:**
-```bash
+bash
 cd /var/log/apache2
 ls -la
-```
+
 
 **Resultado:**
 ```
@@ -24,22 +24,20 @@ ls -la
 
 ![Lista da pasta /var/log/apache2](img/1-1-ls-apache.png)
 
-**Leitura:** O `access.log` tem 0 bytes: está vazio, porque é o livro de visitas de hoje. O `access.log.1` tem cerca de 1,3 MB e é de 20 de abril de 2021: é nele que está o ataque. Por isso, daqui para a frente uso sempre o `access.log.1`.
+**Leitura:** O access.log tem 0 bytes: está vazio, porque é o livro de visitas de hoje. O `access.log.1` tem cerca de 1,3 MB e é de 20 de abril de 2021: é nele que está o ataque. Por isso, daqui para a frente uso sempre o access.log.1.
 
 #### 1.2 Que cartões de visita (User-Agent) aparecem?
 
 **Comando:**
-```bash
+bash
 cut -d'"' -f6 access.log.1 | sort | uniq -c | sort -rn
-```
 
 **Resultado:**
-```
+
    7310 DirBuster-1.0-RC1 (http://www.owasp.org/index.php/Category:OWASP_DirBuster_Project)
      24 Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)
      19 curl/7.74.0
      11 Apache/2.4.29 (Ubuntu) (internal dummy connection)
-```
 
 ![User-Agents no access.log.1](img/1-2-user-agents.png)
 
