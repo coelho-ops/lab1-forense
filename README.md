@@ -1,18 +1,14 @@
-# Laboratório 1: Auditoria de Logs e Forense em Servidores Linux
 
-Servidor web da ACME Web Design (TryHackMe, sala *Linux Server Forensics*, tarefas 1 a 5). Todas as horas estão em UTC (`+0000`).
-
-## 1. Resumo
+# 1. Resumo
 
 A 20 de abril de 2021, o IP `192.168.56.24` fez o reconhecimento do servidor web da ACME Web Design, primeiro com o Nmap (às 09:53:46) e depois com o DirBuster, que encontrou um aviso esquecido a dizer que a página de contactos não tem nenhuma validação. A seguir, o mesmo IP enviou ficheiros (POST) pela página `/contact.php`, que aceita anexos. No servidor ficaram duas portas das traseiras: uma tarefa no cron que, todos os minutos, liga uma shell ao IP `192.168.56.206` (porta `1234`), e uma conta falsa, a `root2`, com UID 0, ou seja, com os mesmos poderes do root. O servidor deve ser considerado comprometido: o atacante pode ter controlo total sobre ele.
 
-## 2. Provas
-
+# 2. Provas
 > **Nota:** neste servidor o `access.log` está vazio (0 bytes) e os registos do ataque estão no `access.log.1`. Por isso, todos os comandos usam o `access.log.1` e `grep -a` (tratar o ficheiro como texto).
 
-### Parte 1: Quem bateu à porta (Tarefa 2)
+## Parte 1: Quem bateu à porta (Tarefa 2)
 
-#### 1.1 Que livros de registos existem?
+### 1.1 Que livros de registos existem?
 
 **Comando:**
 ```bash
